@@ -1,6 +1,6 @@
 # عقاید دو دلقک: YouTube to Telegram
 
-Watches [Pasha Majlesi's YouTube channel](https://www.youtube.com/@PashaMajlesi) for new episodes whose title contains **عقاید دو دلقک**. For each new episode it posts two messages to your Telegram channel:
+Watches the [عقاید دو دلقک playlist](https://www.youtube.com/playlist?list=PLloxaHk5Fltl8mNp0drcYwd3X9CBAdTlY) on Pasha Majlesi's channel for new episodes. For each new episode it posts two messages to your Telegram channel:
 
 1. The video (up to 720p, streams inline, under 2 GB)
 2. An MP3 of the audio
@@ -30,7 +30,7 @@ Bots like @megasaverbot don't use the normal HTTP Bot API, which caps uploads at
 1. Create a new repository. **Public** gives you unlimited free Actions minutes. A private repo gets 2,000 minutes a month, which is enough for hourly checks plus a few episodes.
 2. Upload the files in this folder.
 3. Go to **Settings → Secrets and variables → Actions → Secrets** and add `TG_API_ID`, `TG_API_HASH`, `TG_BOT_TOKEN`, and `TG_CHANNEL`.
-   The YouTube channel and title filter are already built in. To change them, add the `YT_CHANNEL` and `TITLE_FILTER` variables.
+   The playlist is already built in. To change it, add the `YT_CHANNEL` variable (a playlist or channel URL).
 4. Go to **Actions → Repost new episodes → Run workflow** to test it.
 
 On the first run it posts only the **newest** episode and marks the older ones as already seen. To post more on the first run, set the `BACKFILL` env in the workflow.
@@ -78,7 +78,7 @@ Set `DRY_RUN=1` to see which episodes it would post, without downloading anythin
 | Name | Default | Meaning |
 |---|---|---|
 | `CHECK_LATEST` | 15 | How many of the channel's latest videos to look at |
-| `TITLE_FILTER` | عقاید دو دلقک | Only videos whose title contains this text are posted |
+| `TITLE_FILTER` | (empty) | Only videos whose title contains this text are posted |
 | `BACKFILL` | 1 | How many recent episodes to post on the very first run |
 | `MAX_PER_RUN` | 3 | Maximum number of episodes posted per run |
 | `AUDIO_BITRATE` | 128k | MP3 bitrate |

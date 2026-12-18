@@ -44,8 +44,8 @@ jobs:
           TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
           TG_CHANNEL: ${{ secrets.TG_CHANNEL }}
           YT_COOKIES: ${{ secrets.YT_COOKIES }}
-          YT_CHANNEL: ${{ vars.YT_CHANNEL || 'UCMMwGQrEVNN2YvawjLqiyog' }}
-          TITLE_FILTER: ${{ vars.TITLE_FILTER || 'عقاید دو دلقک' }}
+          YT_CHANNEL: ${{ vars.YT_CHANNEL || 'https://www.youtube.com/playlist?list=PLloxaHk5Fltl8mNp0drcYwd3X9CBAdTlY' }}
+          TITLE_FILTER: ${{ vars.TITLE_FILTER }}
         run: python bot.py
 
       - name: Save posted-episodes list

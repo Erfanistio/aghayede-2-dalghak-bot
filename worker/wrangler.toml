@@ -7,8 +7,9 @@ workers_dev = true
 crons = ["*/10 * * * *"]
 
 [vars]
-YT_CHANNEL_ID = "UCMMwGQrEVNN2YvawjLqiyog"   # Pasha Majlesi
-TITLE_FILTER = "عقاید دو دلقک"
+# The podcast's playlist on Pasha Majlesi's channel (newest first).
+YT_SOURCE = "PLloxaHk5Fltl8mNp0drcYwd3X9CBAdTlY"
+TITLE_FILTER = ""
 GITHUB_REPO = "Erfanistio/aghayede-2-dalghak-bot"
 GITHUB_BRANCH = "main"
 GITHUB_WORKFLOW = "podcast.yml"

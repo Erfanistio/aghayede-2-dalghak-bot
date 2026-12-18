@@ -24,7 +24,7 @@ export default {
 };
 
 async function check(env) {
-  const latest = await latestVideo(env.YT_CHANNEL_ID, env.TITLE_FILTER);
+  const latest = await latestVideo(env.YT_SOURCE, env.TITLE_FILTER);
   if (!latest) return "Feed is empty";
 
   const posted = await postedEpisodes(env);
@@ -41,12 +41,14 @@ async function check(env) {
   return `Started workflow for ${latest.id} "${latest.title}"`;
 }
 
-async function latestVideo(channelId, titleFilter = "") {
-  if (!/^UC[\w-]{22}$/.test(channelId || "")) {
-    throw new Error("YT_CHANNEL_ID must be a channel ID that starts with UC");
+async function latestVideo(source, titleFilter = "") {
+  // Accepts a playlist ID (PL...) or a channel ID (UC...). For a channel, use its
+  // UULF... long-form uploads playlist: no Shorts, no live streams.
+  let playlist = (source || "").trim();
+  if (/^UC[\w-]{22}$/.test(playlist)) playlist = "UULF" + playlist.slice(2);
+  if (!/^(PL|UU|OL)[\w-]+$/.test(playlist)) {
+    throw new Error("YT_SOURCE must be a playlist ID (PL...) or channel ID (UC...)");
   }
-  // UULF... is the channel's long-form uploads playlist: no Shorts, no live streams.
-  const playlist = "UULF" + channelId.slice(2);
   const res = await fetch(`https://www.youtube.com/feeds/videos.xml?playlist_id=${playlist}`, {
     cf: { cacheTtl: 0 },
   });
