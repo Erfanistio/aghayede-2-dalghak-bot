@@ -1,0 +1,5 @@
+downloads/
+.env
+cookies.txt
+*.session
+__pycache__/

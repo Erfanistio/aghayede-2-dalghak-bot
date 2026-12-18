@@ -1,0 +1,16 @@
+name = "podcast-bot-trigger"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[triggers]
+crons = ["*/10 * * * *"]
+
+[vars]
+YT_CHANNEL_ID = "UC_REPLACE_ME"
+GITHUB_REPO = "Erfanistio/aghayede-2-dalghak-bot"
+GITHUB_BRANCH = "main"
+GITHUB_WORKFLOW = "podcast.yml"
+
+# Secret, set with:  npx wrangler secret put GITHUB_TOKEN
+# A fine-grained token for the repo above with "Actions: Read and write" and "Contents: Read".

@@ -1,0 +1,103 @@
+/**
+ * Cloudflare Worker that checks the podcast's YouTube feed every 10 minutes
+ * and starts the GitHub Actions workflow only when there's an unposted episode.
+ * It keeps no state of its own: it reads state/posted.json from the repo and
+ * looks at recent workflow runs to avoid starting duplicates.
+ */
+
+const GH_API = "https://api.github.com";
+const THROTTLE_MINUTES = 45; // don't start a new run if one started this recently
+
+export default {
+  async scheduled(_event, env, ctx) {
+    ctx.waitUntil(check(env).then((msg) => console.log(msg)));
+  },
+
+  // Visiting the worker URL runs a check by hand and shows what happened.
+  async fetch(_request, env) {
+    try {
+      return new Response(await check(env) + "\n");
+    } catch (err) {
+      return new Response(`Error: ${err.message}\n`, { status: 500 });
+    }
+  },
+};
+
+async function check(env) {
+  const latest = await latestVideo(env.YT_CHANNEL_ID);
+  if (!latest) return "Feed is empty";
+
+  const posted = await postedEpisodes(env);
+  const parts = posted?.[latest.id] ?? [];
+  if (posted && parts.includes("video") && parts.includes("audio")) {
+    return `Up to date (latest: ${latest.id} "${latest.title}")`;
+  }
+
+  if (await recentRunExists(env)) {
+    return `New episode ${latest.id}, but a workflow run is already active or recent`;
+  }
+
+  await dispatch(env);
+  return `Started workflow for ${latest.id} "${latest.title}"`;
+}
+
+async function latestVideo(channelId) {
+  if (!/^UC[\w-]{22}$/.test(channelId || "")) {
+    throw new Error("YT_CHANNEL_ID must be a channel ID that starts with UC");
+  }
+  // UULF... is the channel's long-form uploads playlist: no Shorts, no live streams.
+  const playlist = "UULF" + channelId.slice(2);
+  const res = await fetch(`https://www.youtube.com/feeds/videos.xml?playlist_id=${playlist}`, {
+    cf: { cacheTtl: 0 },
+  });
+  if (!res.ok) throw new Error(`YouTube feed returned ${res.status}`);
+  const xml = await res.text();
+  const entry = xml.split("<entry>")[1];
+  if (!entry) return null;
+  return {
+    id: entry.match(/<yt:videoId>([^<]+)<\/yt:videoId>/)?.[1],
+    title: entry.match(/<title>([^<]*)<\/title>/)?.[1] ?? "",
+  };
+}
+
+function gh(env, path, init = {}) {
+  return fetch(`${GH_API}/repos/${env.GITHUB_REPO}${path}`, {
+    ...init,
+    headers: {
+      Authorization: `Bearer ${env.GITHUB_TOKEN}`,
+      Accept: "application/vnd.github+json",
+      "User-Agent": "podcast-bot-trigger",
+      "X-GitHub-Api-Version": "2022-11-28",
+      ...init.headers,
+    },
+  });
+}
+
+async function postedEpisodes(env) {
+  const res = await gh(env, `/contents/state/posted.json?ref=${env.GITHUB_BRANCH}`, {
+    headers: { Accept: "application/vnd.github.raw+json" },
+  });
+  if (res.status === 404) return null; // bot hasn't run yet
+  if (!res.ok) throw new Error(`Reading posted.json failed: ${res.status}`);
+  return (await res.json()).posted ?? {};
+}
+
+async function recentRunExists(env) {
+  const since = new Date(Date.now() - THROTTLE_MINUTES * 60_000).toISOString();
+  const res = await gh(env, `/actions/workflows/${env.GITHUB_WORKFLOW}/runs?per_page=5`);
+  if (!res.ok) throw new Error(`Listing workflow runs failed: ${res.status}`);
+  const { workflow_runs: runs = [] } = await res.json();
+  return runs.some(
+    (r) => r.status === "queued" || r.status === "in_progress" || r.created_at > since,
+  );
+}
+
+async function dispatch(env) {
+  const res = await gh(env, `/actions/workflows/${env.GITHUB_WORKFLOW}/dispatches`, {
+    method: "POST",
+    body: JSON.stringify({ ref: env.GITHUB_BRANCH }),
+  });
+  if (res.status !== 204) {
+    throw new Error(`Starting the workflow failed: ${res.status} ${await res.text()}`);
+  }
+}
