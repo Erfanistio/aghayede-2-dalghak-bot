@@ -24,7 +24,7 @@ export default {
 };
 
 async function check(env) {
-  const latest = await latestVideo(env.YT_CHANNEL_ID);
+  const latest = await latestVideo(env.YT_CHANNEL_ID, env.TITLE_FILTER);
   if (!latest) return "Feed is empty";
 
   const posted = await postedEpisodes(env);
@@ -41,7 +41,7 @@ async function check(env) {
   return `Started workflow for ${latest.id} "${latest.title}"`;
 }
 
-async function latestVideo(channelId) {
+async function latestVideo(channelId, titleFilter = "") {
   if (!/^UC[\w-]{22}$/.test(channelId || "")) {
     throw new Error("YT_CHANNEL_ID must be a channel ID that starts with UC");
   }
@@ -52,12 +52,17 @@ async function latestVideo(channelId) {
   });
   if (!res.ok) throw new Error(`YouTube feed returned ${res.status}`);
   const xml = await res.text();
-  const entry = xml.split("<entry>")[1];
-  if (!entry) return null;
-  return {
+  const entries = xml.split("<entry>").slice(1).map((entry) => ({
     id: entry.match(/<yt:videoId>([^<]+)<\/yt:videoId>/)?.[1],
-    title: entry.match(/<title>([^<]*)<\/title>/)?.[1] ?? "",
-  };
+    title: decodeXml(entry.match(/<title>([^<]*)<\/title>/)?.[1] ?? ""),
+  }));
+  return entries.find((e) => e.id && e.title.includes(titleFilter)) ?? null;
+}
+
+function decodeXml(s) {
+  return s
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'").replace(/&amp;/g, "&");
 }
 
 function gh(env, path, init = {}) {

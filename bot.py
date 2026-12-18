@@ -48,7 +48,9 @@ def env(name: str, default: str | None = None, required: bool = True) -> str:
 
 
 YT_CHANNEL = env("YT_CHANNEL")
-CHECK_LATEST = int(env("CHECK_LATEST", "10"))
+CHECK_LATEST = int(env("CHECK_LATEST", "15"))
+# Only videos whose title contains this text count as episodes (empty = all videos).
+TITLE_FILTER = env("TITLE_FILTER", "", required=False).strip()
 BACKFILL = int(env("BACKFILL", "1"))  # on first run, how many recent episodes to post
 MAX_PER_RUN = int(env("MAX_PER_RUN", "3"))
 AUDIO_BITRATE = env("AUDIO_BITRATE", "128k")
@@ -94,7 +96,10 @@ def list_latest() -> list[dict]:
     opts = ydl_base() | {"extract_flat": "in_playlist", "playlistend": CHECK_LATEST}
     with YoutubeDL(opts) as ydl:
         info = ydl.extract_info(channel_videos_url(YT_CHANNEL), download=False)
-    return [e for e in (info.get("entries") or []) if e and e.get("id")]
+    entries = [e for e in (info.get("entries") or []) if e and e.get("id")]
+    if TITLE_FILTER:
+        entries = [e for e in entries if TITLE_FILTER in (e.get("title") or "")]
+    return entries
 
 
 def fetch_info(video_id: str) -> dict:
