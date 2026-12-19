@@ -10,5 +10,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
       - run: pip install -q -U "yt-dlp[default]"
-      - run: yt-dlp --skip-download --print "%(id)s|%(upload_date)s|%(duration)s|%(width)s|%(height)s|%(title)s" "https://www.youtube.com/watch?v=QpD0Amdr1Z4"
+      - env:
+          YT_COOKIES: ${{ secrets.YT_COOKIES }}
+        run: |
+          printf '%s' "$YT_COOKIES" > cookies.txt
+          yt-dlp --cookies cookies.txt --skip-download --print "%(id)s|%(upload_date)s|%(duration)s|%(width)s|%(height)s|%(title)s" "https://www.youtube.com/watch?v=QpD0Amdr1Z4"
