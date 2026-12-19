@@ -500,7 +500,7 @@
     async function main() {
       let episodes = [];
       try {
-        const res = await fetch('./episodes.json', { cache: 'no-store' });
+        const res = await fetch('./episodes.json?t=' + Date.now(), { cache: 'no-store' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         episodes = await res.json();
       } catch (error) {
