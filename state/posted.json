@@ -55,7 +55,24 @@
     "UF5-zGThffA": [
       "video",
       "audio"
+    ],
+    "VH7wBUdrQM4": [
+      "audio",
+      "part_1_of_5",
+      "part_2_of_5",
+      "part_3_of_5",
+      "part_4_of_5",
+      "part_5_of_5",
+      "video_low",
+      "video_parts"
     ]
   },
-  "channel_id": -1006053106824
+  "channel_id": -1006053106824,
+  "releases": {
+    "VH7wBUdrQM4": {
+      "video_url": "https://github.com/Erfanistio/aghayede-2-dalghak-bot/releases/download/ep-VH7wBUdrQM4/VH7wBUdrQM4_720p.mp4",
+      "audio_url": "https://github.com/Erfanistio/aghayede-2-dalghak-bot/releases/download/ep-VH7wBUdrQM4/VH7wBUdrQM4.mp3",
+      "player_url": "https://erfanistio.github.io/aghayede-2-dalghak-bot/?v=VH7wBUdrQM4"
+    }
+  }
 }
