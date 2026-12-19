@@ -618,8 +618,12 @@ class TelegramMTProto:
         from telethon import TelegramClient
         from telethon.sessions import StringSession
 
-        self.client = TelegramClient(StringSession(), int(env("TG_API_ID", required=True)), env("TG_API_HASH", required=True))
-        await self.client.start(bot_token=env("TG_BOT_TOKEN", required=True))
+        session = env("TG_SESSION")  # optional user session string (generate locally with login.py)
+        self.client = TelegramClient(StringSession(session or ""), int(env("TG_API_ID", required=True)), env("TG_API_HASH", required=True))
+        if session:
+            await self.client.start()  # user session
+        else:
+            await self.client.start(bot_token=env("TG_BOT_TOKEN", required=True))
         target: str | int = fallback_chat_id or env("TG_CHANNEL", required=True).strip()
         if isinstance(target, str) and re.fullmatch(r"-?\d+", target):
             target = int(target)
