@@ -203,6 +203,36 @@
       background: #090909;
     }
 
+    .audio-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface-2);
+    }
+    .audio-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .audio-head .section-tag { margin-bottom: 0; white-space: nowrap; }
+    .audio-title {
+      font-size: 12px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    audio {
+      display: block;
+      width: 100%;
+      height: 40px;
+      accent-color: var(--accent);
+    }
+
     .meta-row {
       display: flex;
       flex-wrap: wrap;
@@ -251,7 +281,7 @@
       transform: translateY(-1px);
     }
     .btn:active { transform: translateY(0); }
-    .btn:focus-visible, .ep-item:focus-visible {
+    .btn:focus-visible, .ep-open:focus-visible, .ep-play:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
@@ -301,16 +331,53 @@
     }
     .ep-item {
       display: grid;
-      grid-template-columns: 44px minmax(0, 1fr);
-      gap: 14px;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
       align-items: start;
       padding: 16px 10px;
       border-bottom: 1px solid var(--line);
-      text-decoration: none;
-      transition: background-color 180ms ease, padding-right 180ms ease;
+      transition: background-color 180ms ease;
       border-radius: 8px;
       margin: 0 -10px;
     }
+    .ep-open {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+      text-decoration: none;
+      color: inherit;
+      min-width: 0;
+    }
+    .ep-play {
+      width: 36px;
+      height: 36px;
+      margin-top: -3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: transparent;
+      color: var(--muted);
+      padding: 0;
+      transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease;
+    }
+    .ep-play:hover {
+      color: var(--ink);
+      border-color: var(--line-strong);
+      background: rgba(255,255,255,0.04);
+    }
+    .ep-play svg { width: 14px; height: 14px; }
+    .ep-play .icon-pause { display: none; }
+    .ep-play.is-playing {
+      color: var(--accent);
+      border-color: rgba(215, 160, 95, 0.5);
+      background: var(--accent-soft);
+    }
+    .ep-play.is-playing .icon-play { display: none; }
+    .ep-play.is-playing .icon-pause { display: block; }
     .ep-item:last-child { border-bottom: none; }
     .ep-item:hover {
       background: rgba(255,255,255,0.025);
@@ -383,7 +450,8 @@
       .ep-title { max-width: none; }
       .actions { flex-direction: column; }
       .btn { width: 100%; justify-content: center; }
-      .ep-item { grid-template-columns: 38px minmax(0, 1fr); padding: 14px 8px; margin: 0 -8px; }
+      .ep-item { padding: 14px 8px; margin: 0 -8px; }
+      .ep-open { grid-template-columns: 38px minmax(0, 1fr); gap: 14px; }
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -424,6 +492,16 @@
           <video id="video" controls playsinline preload="metadata" width="1280" height="720">
             مرورگر شما از پخش ویدیو پشتیبانی نمی‌کند.
           </video>
+        </div>
+
+        <div class="audio-box" id="audio-box">
+          <div class="audio-head">
+            <div class="section-tag">پخش صوت (MP3)</div>
+            <div class="audio-title" id="audio-title"></div>
+          </div>
+          <audio id="audio" controls preload="metadata">
+            مرورگر شما از پخش صوت پشتیبانی نمی‌کند.
+          </audio>
         </div>
 
         <div class="meta-row" id="ep-meta" aria-live="polite"></div>
@@ -491,6 +569,42 @@
       }
     }
 
+    const audio = document.getElementById('audio');
+    const audioBox = document.getElementById('audio-box');
+    const audioTitle = document.getElementById('audio-title');
+
+    function setAudio(episode) {
+      if (episode && episode.audio_url) {
+        audioBox.style.display = '';
+        audio.src = episode.audio_url;
+        audio.dataset.episodeId = episode.id;
+        audio.dataset.episodeTitle = episode.title || episode.id;
+        audioTitle.textContent = episode.title || episode.id;
+      } else {
+        audioBox.style.display = 'none';
+        audio.pause();
+        audio.removeAttribute('src');
+        audio.load();
+        delete audio.dataset.episodeId;
+        audioTitle.textContent = '';
+      }
+      syncPlayButtons();
+    }
+
+    function syncPlayButtons() {
+      const playing = !audio.paused && !audio.ended && !!audio.dataset.episodeId;
+      document.querySelectorAll('.ep-play').forEach((btn) => {
+        const active = playing && btn.dataset.id === audio.dataset.episodeId;
+        btn.classList.toggle('is-playing', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btn.setAttribute('aria-label', (active ? 'توقف صوت: ' : 'پخش صوت: ') + (btn.dataset.title || ''));
+      });
+    }
+
+    audio.addEventListener('play', syncPlayButtons);
+    audio.addEventListener('pause', syncPlayButtons);
+    audio.addEventListener('ended', syncPlayButtons);
+
     function renderEmpty(message, isError) {
       const root = document.getElementById('episodes');
       root.innerHTML = '<div class="state-box ' + (isError ? 'state-error' : '') + '">' + message + '</div>';
@@ -510,6 +624,7 @@
         setAction('download-video', '');
         setAction('download-audio', '');
         setAction('youtube-link', '');
+        setAudio(null);
         return;
       }
 
@@ -520,6 +635,7 @@
         setAction('download-video', '');
         setAction('download-audio', '');
         setAction('youtube-link', '');
+        setAudio(null);
         return;
       }
 
@@ -547,6 +663,7 @@
       const video = document.getElementById('video');
       video.src = active.video_url || '';
       video.poster = active.thumb_url || '';
+      setAudio(active);
 
       setAction('download-video', active.video_url);
       setAction('download-audio', active.audio_url);
@@ -559,15 +676,41 @@
           .join(' / ');
         const isCurrent = episode.id === active.id;
         const itemNumber = String(episodes.length - index).padStart(2, '0');
+        const playButton = episode.audio_url
+          ? '<button class="ep-play" type="button" data-id="' + esc(episode.id) + '" data-title="' + esc(episode.title || episode.id) + '" aria-pressed="false" aria-label="پخش صوت: ' + esc(episode.title || episode.id) + '">'
+            +   '<svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>'
+            +   '<svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>'
+            + '</button>'
+          : '';
         return ''
-          + '<a class="ep-item" href="?v=' + encodeURIComponent(episode.id) + '" aria-current="' + (isCurrent ? 'true' : 'false') + '">'
-          +   '<span class="ep-num">' + esc(itemNumber) + '</span>'
-          +   '<span>'
-          +     '<span class="ep-name">' + esc(episode.title || episode.id) + '</span>'
-          +     '<span class="ep-meta">' + esc(itemMeta) + '</span>'
-          +   '</span>'
-          + '</a>';
+          + '<div class="ep-item" aria-current="' + (isCurrent ? 'true' : 'false') + '">'
+          +   '<a class="ep-open" href="?v=' + encodeURIComponent(episode.id) + '">'
+          +     '<span class="ep-num">' + esc(itemNumber) + '</span>'
+          +     '<span>'
+          +       '<span class="ep-name">' + esc(episode.title || episode.id) + '</span>'
+          +       '<span class="ep-meta">' + esc(itemMeta) + '</span>'
+          +     '</span>'
+          +   '</a>'
+          +   playButton
+          + '</div>';
       }).join('');
+
+      document.querySelectorAll('.ep-play').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const episode = episodes.find((item) => item.id === btn.dataset.id);
+          if (!episode || !episode.audio_url) return;
+          if (audio.dataset.episodeId === episode.id && audio.src) {
+            if (audio.paused) audio.play(); else audio.pause();
+            return;
+          }
+          audio.src = episode.audio_url;
+          audio.dataset.episodeId = episode.id;
+          audio.dataset.episodeTitle = episode.title || episode.id;
+          audioTitle.textContent = episode.title || episode.id;
+          audio.play().catch(() => syncPlayButtons());
+        });
+      });
+      syncPlayButtons();
     }
 
     main();
