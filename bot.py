@@ -8,8 +8,7 @@ Supports two upload modes:
    - Plan A: Full 720p MP4 + MP3 uploaded to GitHub Releases, plus updates
              docs/episodes.json for the GitHub Pages online player
    - Full-episode MP3 audio (< 49 MB)
-   - Plan C: Single full-episode compressed MP4 (< 49 MB, inline streamable)
-   - Plan B: Lossless 720p MP4 split into < 49 MB parts (inline streamable)
+   - Single full-episode compressed MP4 (< 49 MB, inline streamable)
 2. MTProto mode (optional, if TG_API_ID + TG_API_HASH are added and
    UPLOAD_MODE=mtproto): uploads the single full 720p MP4 (up to 2 GB) + MP3.
 """
@@ -53,7 +52,6 @@ COOKIES_FILE = ROOT / "cookies.txt"
 # Telegram's HTTP Bot API caps uploads at 50 MB. Keep every file strictly under
 # 49,000,000 decimal bytes (~46.7 MiB) so multipart uploads never hit 413.
 BOT_API_MAX_BYTES = 49_000_000
-SEGMENT_TARGET_BYTES = 38_000_000  # headroom for VBR bitrate spikes
 MTPROTO_MAX_BYTES = 1950 * 1024 * 1024
 HEIGHTS = [720, 480, 360]
 
@@ -98,7 +96,7 @@ def use_mtproto() -> bool:
 def required_steps() -> set[str]:
     if use_mtproto():
         return {"audio", "video_full"}
-    return {"audio", "video_low", "video_parts"}
+    return {"audio", "video_low"}
 
 
 # ---------- state & episodes catalog ----------
@@ -370,63 +368,6 @@ def encode_compressed_video(video: Path, out: Path, duration_sec: float) -> Path
 
     raise RuntimeError("Could not fit single compressed video under 49 MB")
 
-
-def split_video_lossless(video: Path, workdir: Path, duration_sec: float) -> list[Path]:
-    """Plan B: Losslessly split 720p MP4 into < 49,000,000-byte inline-streamable parts."""
-    total_size = video.stat().st_size
-    if total_size <= BOT_API_MAX_BYTES:
-        return [video]
-
-    parts_dir = workdir / "parts"
-    parts_dir.mkdir(parents=True, exist_ok=True)
-    seg_time = max(60, int(duration_sec * (SEGMENT_TARGET_BYTES / total_size)))
-    log.info("Splitting 720p video (%.1f MB) into ~%ds lossless segments", total_size / 1_000_000, seg_time)
-
-    ffmpeg(
-        "-i",
-        str(video),
-        "-c",
-        "copy",
-        "-map",
-        "0:v:0",
-        "-map",
-        "0:a:0?",
-        "-f",
-        "segment",
-        "-segment_time",
-        str(seg_time),
-        "-reset_timestamps",
-        "1",
-        "-segment_format_options",
-        "movflags=+faststart",
-        str(parts_dir / "raw_%03d.mp4"),
-    )
-
-    queue = sorted(parts_dir.glob("raw_*.mp4"))
-    final_parts: list[Path] = []
-    sub_idx = 0
-    while queue:
-        seg = queue.pop(0)
-        size = seg.stat().st_size
-        if size <= BOT_API_MAX_BYTES:
-            final_parts.append(seg)
-            continue
-        # Rare VBR spike: split oversized segment in half losslessly.
-        seg_dur = probe_media(seg)["duration"]
-        if seg_dur < 10:
-            raise RuntimeError(f"Segment {seg.name} is {size} bytes even at {seg_dur:.1f}s")
-        half = seg_dur / 2.0
-        sub_idx += 1
-        left = parts_dir / f"sub_{sub_idx}_a.mp4"
-        right = parts_dir / f"sub_{sub_idx}_b.mp4"
-        log.info("Segment %s is %.1f MB (>49 MB); splitting in half", seg.name, size / 1_000_000)
-        ffmpeg("-i", str(seg), "-t", f"{half:.2f}", "-c", "copy", "-movflags", "+faststart", str(left))
-        ffmpeg("-ss", f"{half:.2f}", "-i", str(seg), "-c", "copy", "-movflags", "+faststart", str(right))
-        seg.unlink(missing_ok=True)
-        queue = [left, right, *queue]
-
-    log.info("Prepared %d lossless 720p part(s)", len(final_parts))
-    return final_parts
 
 
 def find_source_jpg(workdir: Path, video_id: str) -> Path | None:
@@ -755,7 +696,7 @@ async def process_episode(
     done = set(state["posted"].get(video_id, []))
     # Normalize legacy ["video", "audio"] entries.
     if "video" in done:
-        done.update({"video_full", "video_low", "video_parts"})
+        done.update({"video_full", "video_low"})
 
     workdir = WORK_DIR / video_id
     workdir.mkdir(parents=True, exist_ok=True)
@@ -805,7 +746,7 @@ async def process_episode(
             save_state(state)
             time.sleep(2)
 
-        # 2. Plan C: Single full-episode compressed video (< 49 MB)
+        # 2. Single full-episode compressed video (< 49 MB)
         if "video_low" not in done:
             low_path = encode_compressed_video(video_path, workdir / f"{video_id}_compact.mp4", duration)
             log.info("Uploading single compressed video (%.1f MB) to Telegram", low_path.stat().st_size / 1_000_000)
@@ -816,36 +757,6 @@ async def process_episode(
             state["posted"][video_id] = sorted(done)
             save_state(state)
             time.sleep(2)
-
-        # 3. Plan B: Lossless 720p split parts (< 49 MB each)
-        if "video_parts" not in done:
-            parts = split_video_lossless(video_path, workdir, duration)
-            total = len(parts)
-            for idx, part_path in enumerate(parts, start=1):
-                part_key = f"part_{idx}_of_{total}"
-                if part_key in done:
-                    continue
-                label = (
-                    "🎬 ویدیو کیفیت اصلی (720p)"
-                    if total == 1
-                    else f"🎬 ویدیو کیفیت اصلی (720p) — بخش {idx} از {total}"
-                )
-                log.info(
-                    "Uploading 720p part %d/%d (%.1f MB)",
-                    idx,
-                    total,
-                    part_path.stat().st_size / 1_000_000,
-                )
-                cap = build_caption(info, label, release_urls)
-                bot_api.send_video(part_path, cap, thumb)
-                done.add(part_key)
-                state["posted"][video_id] = sorted(done)
-                save_state(state)
-                time.sleep(2)
-
-            done.add("video_parts")
-            state["posted"][video_id] = sorted(done)
-            save_state(state)
 
         log.info("Finished posting %s: %s", video_id, info.get("title"))
     finally:

@@ -4,7 +4,6 @@ Watches the [ارشاد و اکبر playlist](https://www.youtube.com/playlist?l
 
 - 🎧 The full-episode MP3
 - 📺 A single compressed full-episode MP4 (< 49 MB, inline streamable on Telegram)
-- 🎞️ The original 720p video split losslessly into < 49 MB parts (inline streamable)
 - ⬇️ (Plan A) The original 720p MP4 + MP3 uploaded to a GitHub Release, with a GitHub Pages online player link
 
 It costs nothing to run:
@@ -17,11 +16,10 @@ It costs nothing to run:
 The normal Telegram Bot HTTP API caps uploads at 50 MB. This project stays under that limit by default:
 
 - MP3 is encoded to fit under 49 MB.
-- Plan C makes one compressed full-episode MP4 under 49 MB.
-- Plan B splits the original 720p MP4 into < 49 MB parts (lossless, `ffmpeg -c copy`).
-- Plan A uploads the full-quality files to GitHub Releases and publishes a small web player in `docs/`.
+- The video is re-encoded into one compressed full-episode MP4 under 49 MB.
+- Plan A uploads the full-quality 720p MP4 + MP3 to GitHub Releases and publishes a small web player in `docs/`.
 
-Optional: if you also provide `TG_API_ID` + `TG_API_HASH` and set `UPLOAD_MODE=mtproto`, the bot can upload a single full 720p video via MTProto (up to 2 GB) instead of the split/compressed bot-api outputs.
+Optional: if you also provide `TG_API_ID` + `TG_API_HASH` and set `UPLOAD_MODE=mtproto`, the bot can upload a single full 720p video via MTProto (up to 2 GB) instead of the compressed bot-api video.
 
 ## Setup
 

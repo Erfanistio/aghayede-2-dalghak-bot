@@ -27,7 +27,7 @@ function isEpisodeComplete(parts) {
   const s = new Set(parts || []);
   if (s.has("audio") && s.has("video")) return true; // legacy
   if (s.has("audio") && s.has("video_full")) return true; // mtproto mode
-  if (s.has("audio") && s.has("video_low") && s.has("video_parts")) return true; // bot-api mode
+  if (s.has("audio") && s.has("video_low")) return true; // bot-api mode
   return false;
 }
 
