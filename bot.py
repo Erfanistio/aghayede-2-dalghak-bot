@@ -806,7 +806,7 @@ async def main() -> int:
 
     pending = [
         e
-        for e in entries
+        for e in reversed(entries)
         if not is_episode_complete(state["posted"].get(e["id"], []))
         and e.get("live_status") not in ("is_upcoming", "is_live")
     ][:MAX_PER_RUN]
