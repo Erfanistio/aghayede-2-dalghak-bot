@@ -50,7 +50,7 @@ jobs:
           UPLOAD_MODE: ${{ vars.UPLOAD_MODE || 'auto' }}
           TELEGRAM_VIDEO: ${{ vars.TELEGRAM_VIDEO || '0' }}
           CHECK_LATEST: ${{ vars.CHECK_LATEST || '100' }}
-          MAX_PER_RUN: ${{ vars.MAX_PER_RUN || '2' }}
+          MAX_PER_RUN: ${{ vars.MAX_PER_RUN || '5' }}
           BACKFILL: ${{ vars.BACKFILL || '1' }}
           # Used for Plan A (GitHub Release upload) and the web player.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

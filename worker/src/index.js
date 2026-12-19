@@ -1,6 +1,6 @@
 /**
  * Cloudflare Worker that checks the podcast's YouTube feed every 10 minutes
- * and starts the GitHub Actions workflow only when there's an unposted episode.
+ * and starts the GitHub Actions workflow when there is an unposted episode.
  * It keeps no state of its own: it reads state/posted.json from the repo and
  * looks at recent workflow runs to avoid starting duplicates.
  */
@@ -32,24 +32,29 @@ function isEpisodeComplete(parts) {
 }
 
 async function check(env) {
-  const latest = await latestVideo(env.YT_SOURCE, env.TITLE_FILTER);
-  if (!latest) return "Feed is empty";
+  const videos = await feedVideos(env.YT_SOURCE, env.TITLE_FILTER);
+  if (!videos.length) return "Feed is empty";
 
   const posted = await postedEpisodes(env);
-  const parts = posted?.[latest.id] ?? [];
-  if (posted && isEpisodeComplete(parts)) {
+  const pending = posted
+    ? videos.filter((v) => !isEpisodeComplete(posted[v.id] || []))
+    : videos;
+
+  if (!pending.length) {
+    const latest = videos[0];
     return `Up to date (latest: ${latest.id} "${latest.title}")`;
   }
 
   if (await recentRunExists(env)) {
-    return `New episode ${latest.id}, but a workflow run is already active or recent`;
+    return `Backlog pending (${pending.length} in feed), but a workflow run is already active or recent`;
   }
 
   await dispatch(env);
-  return `Started workflow for ${latest.id} "${latest.title}"`;
+  const next = pending[pending.length - 1]; // oldest pending first matches bot behavior
+  return `Started workflow for backlog (${pending.length} pending in feed). Next likely: ${next.id} "${next.title}"`;
 }
 
-async function latestVideo(source, titleFilter = "") {
+async function feedVideos(source, titleFilter = "") {
   // Accepts a playlist ID (PL...) or a channel ID (UC...). For a channel, use its
   // UULF... long-form uploads playlist: no Shorts, no live streams.
   let playlist = (source || "").trim();
@@ -62,11 +67,14 @@ async function latestVideo(source, titleFilter = "") {
   });
   if (!res.ok) throw new Error(`YouTube feed returned ${res.status}`);
   const xml = await res.text();
-  const entries = xml.split("<entry>").slice(1).map((entry) => ({
-    id: entry.match(/<yt:videoId>([^<]+)<\/yt:videoId>/)?.[1],
-    title: decodeXml(entry.match(/<title>([^<]*)<\/title>/)?.[1] ?? ""),
-  }));
-  return entries.find((e) => e.id && e.title.includes(titleFilter)) ?? null;
+  return xml
+    .split("<entry>")
+    .slice(1)
+    .map((entry) => ({
+      id: entry.match(/<yt:videoId>([^<]+)<\/yt:videoId>/)?.[1],
+      title: decodeXml(entry.match(/<title>([^<]*)<\/title>/)?.[1] ?? ""),
+    }))
+    .filter((e) => e.id && e.title.includes(titleFilter));
 }
 
 function decodeXml(s) {
