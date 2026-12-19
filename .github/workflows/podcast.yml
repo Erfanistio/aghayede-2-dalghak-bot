@@ -48,6 +48,7 @@ jobs:
           YT_CHANNEL: ${{ vars.YT_CHANNEL || 'https://www.youtube.com/playlist?list=PLloxaHk5Fltl8mNp0drcYwd3X9CBAdTlY' }}
           TITLE_FILTER: ${{ vars.TITLE_FILTER }}
           UPLOAD_MODE: ${{ vars.UPLOAD_MODE || 'auto' }}
+          CHECK_LATEST: ${{ vars.CHECK_LATEST || '100' }}
           MAX_PER_RUN: ${{ vars.MAX_PER_RUN || '2' }}
           BACKFILL: ${{ vars.BACKFILL || '1' }}
           # Used for Plan A (GitHub Release upload) and the web player.
