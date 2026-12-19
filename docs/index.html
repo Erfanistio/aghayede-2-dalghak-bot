@@ -639,10 +639,11 @@
         return;
       }
 
-      const selected = episodes.find((episode) => episode.id === wanted) || null;
+      const ordered = episodes.slice().reverse(); // oldest first
+      const selected = ordered.find((episode) => episode.id === wanted) || null;
       const active = selected || episodes[0];
-      const activeIndex = episodes.findIndex((episode) => episode.id === active.id);
-      const number = String(episodes.length - activeIndex).padStart(2, '0');
+      const activeIndex = ordered.findIndex((episode) => episode.id === active.id);
+      const number = String(activeIndex + 1).padStart(2, '0');
 
       if (wanted && !selected) {
         document.getElementById('ep-title').textContent = 'قسمت پیدا نشد';
@@ -670,12 +671,12 @@
       setAction('youtube-link', active.youtube_url);
 
       document.getElementById('list-count').textContent = episodes.length + ' قسمت';
-      document.getElementById('episodes').innerHTML = episodes.map((episode, index) => {
+      document.getElementById('episodes').innerHTML = ordered.map((episode, index) => {
         const itemMeta = [episode.published, episode.duration ? fmtDur(episode.duration) : null]
           .filter(Boolean)
           .join(' / ');
         const isCurrent = episode.id === active.id;
-        const itemNumber = String(episodes.length - index).padStart(2, '0');
+        const itemNumber = String(index + 1).padStart(2, '0');
         const playButton = episode.audio_url
           ? '<button class="ep-play" type="button" data-id="' + esc(episode.id) + '" data-title="' + esc(episode.title || episode.id) + '" aria-pressed="false" aria-label="پخش صوت: ' + esc(episode.title || episode.id) + '">'
             +   '<svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>'
