@@ -76,6 +76,7 @@ BACKFILL = int(env("BACKFILL", "1"))
 MAX_PER_RUN = int(env("MAX_PER_RUN", "2"))
 DRY_RUN = env("DRY_RUN", "0") == "1"
 UPLOAD_MODE = env("UPLOAD_MODE", "auto").lower()  # auto | bot_api | mtproto
+TELEGRAM_VIDEO = env("TELEGRAM_VIDEO", "0") == "1"
 
 GITHUB_TOKEN = env("GITHUB_TOKEN") or env("GH_TOKEN")
 GITHUB_REPO = env("GITHUB_REPO") or env("GITHUB_REPOSITORY")
@@ -95,8 +96,8 @@ def use_mtproto() -> bool:
 
 def required_steps() -> set[str]:
     if use_mtproto():
-        return {"audio", "video_full"}
-    return {"audio", "video_low"}
+        return {"audio", "video_full"} if TELEGRAM_VIDEO else {"audio"}
+    return {"audio", "video_low"} if TELEGRAM_VIDEO else {"audio"}
 
 
 # ---------- state & episodes catalog ----------
@@ -726,7 +727,7 @@ async def process_episode(
 
         if use_mtproto() and mtproto is not None:
             await mtproto.connect(fallback_chat_id=bot_api.chat_id)
-            if "video_full" not in done:
+            if TELEGRAM_VIDEO and "video_full" not in done:
                 cap = build_caption(info, "🎬 ویدیو کامل (720p)", release_urls)
                 await mtproto.send_video(video_path, info, cap, thumb)
                 done.add("video_full")
@@ -751,7 +752,7 @@ async def process_episode(
             time.sleep(2)
 
         # 2. Single full-episode compressed video (< 49 MB)
-        if "video_low" not in done:
+        if TELEGRAM_VIDEO and "video_low" not in done:
             low_path = encode_compressed_video(video_path, workdir / f"{video_id}_compact.mp4", duration)
             log.info("Uploading single compressed video (%.1f MB) to Telegram", low_path.stat().st_size / 1_000_000)
             cap = build_caption(info, "📱 ویدیو کامل (نسخه کم‌حجم یک‌تکه)", release_urls)
