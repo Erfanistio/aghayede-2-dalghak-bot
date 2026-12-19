@@ -682,7 +682,7 @@ def build_caption(info: dict, label: str, release_urls: dict[str, str]) -> str:
     yt_url = f"https://www.youtube.com/watch?v={info['id']}"
     links: list[str] = []
     if release_urls.get("player_url"):
-        links.append(f'<a href="{html.escape(release_urls["player_url"])}">▶️ پخش آنلاین 720p</a>')
+        links.append(f'<a href="{html.escape(release_urls["player_url"])}">▶️ پخش آنلاین 720p (بدون وی‌پی‌ان)</a>')
     if release_urls.get("video_url"):
         links.append(f'<a href="{html.escape(release_urls["video_url"])}">⬇️ دانلود مستقیم 720p</a>')
     links.append(f'<a href="{yt_url}">📺 یوتیوب</a>')
