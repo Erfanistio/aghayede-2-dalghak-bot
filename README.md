@@ -1,6 +1,6 @@
-# ارشاد و اکبر: YouTube to Telegram
+# عقاید دو دلقک: YouTube to Telegram
 
-Watches the [ارشاد و اکبر playlist](https://www.youtube.com/playlist?list=PLloxaHk5Fltl8mNp0drcYwd3X9CBAdTlY) on Pasha Majlesi's channel for new episodes. For each new episode it posts to your Telegram channel:
+Watches the [عقاید دو دلقک playlist](https://www.youtube.com/playlist?list=PLloxaHk5Fltl8mNp0drcYwd3X9CBAdTlY) on Pasha Majlesi's channel for new episodes. For each new episode it posts to your Telegram channel:
 
 - 🎧 The full-episode MP3
 - 📺 A single compressed full-episode MP4 (< 49 MB, inline streamable on Telegram)

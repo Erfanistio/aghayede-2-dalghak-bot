@@ -3,115 +3,460 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ارشاد و اکبر — پخش آنلاین</title>
+  <title>عقاید دو دلقک | پخش آنلاین</title>
+  <meta name="description" content="صفحه پخش قسمت‌های پادکست عقاید دو دلقک.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    :root { --bg:#0f1115; --card:#181b22; --text:#eef1f5; --muted:#a7b0bf; --accent:#7cc4ff; --line:#2a2f3a; }
+    :root {
+      --bg: #111315;
+      --bg-warm: #171614;
+      --surface: #1b1d20;
+      --surface-2: #202326;
+      --text: #f3f0ea;
+      --muted: #a9a39b;
+      --line: rgba(243, 240, 234, 0.1);
+      --accent: #d89b5c;
+      --accent-soft: rgba(216, 155, 92, 0.14);
+      --radius: 14px;
+      --shadow: 0 18px 40px rgba(0, 0, 0, 0.18);
+    }
     * { box-sizing: border-box; }
-    body { margin:0; font-family: Tahoma, "Segoe UI", sans-serif; background:linear-gradient(180deg,#12151b,#0c0e13); color:var(--text); }
-    .wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
-    header { margin-bottom: 20px; }
-    h1 { margin:0 0 6px; font-size: 28px; }
-    .sub { color:var(--muted); margin:0; }
-    .player-card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; margin: 18px 0 24px; }
-    .title { margin:0 0 10px; font-size: 20px; line-height:1.5; }
-    .meta { color:var(--muted); font-size: 13px; margin-bottom: 12px; }
-    video, audio { width:100%; border-radius: 12px; background:#000; }
-    video { max-height: 70vh; }
-    .actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
-    .btn { display:inline-block; padding:10px 14px; border-radius:10px; background:#232833; color:var(--text); text-decoration:none; border:1px solid var(--line); font-size:14px; }
-    .btn:hover { border-color:#3a4352; }
-    .btn.primary { background:#17324a; border-color:#28557a; }
-    .list h2 { font-size:18px; margin:0 0 12px; }
-    .ep { display:block; padding:12px 14px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:inherit; text-decoration:none; margin-bottom:10px; }
-    .ep:hover { border-color:#3a4352; }
-    .ep .t { display:block; font-size:15px; margin-bottom:4px; }
-    .ep .m { color:var(--muted); font-size:12px; }
-    .empty { color:var(--muted); background:var(--card); border:1px dashed var(--line); padding:16px; border-radius:12px; }
-    code { direction:ltr; display:inline-block; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Vazirmatn", "Segoe UI", Tahoma, sans-serif;
+      background:
+        radial-gradient(900px 420px at 15% -10%, rgba(216, 155, 92, 0.12), transparent 60%),
+        linear-gradient(180deg, var(--bg-warm), var(--bg) 38%);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100dvh;
+    }
+    a { color: inherit; }
+    button, a, [role="button"] { cursor: pointer; }
+    button:disabled { cursor: not-allowed; }
+    img, video { display: block; max-width: 100%; }
+    .wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+    }
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 10px 0 28px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 28px;
+    }
+    .brand-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      margin-bottom: 14px;
+    }
+    .brand-kicker::before {
+      content: "";
+      width: 28px;
+      height: 1px;
+      background: var(--accent);
+      display: inline-block;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 4rem);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      font-weight: 700;
+    }
+    .sub {
+      margin: 14px 0 0;
+      color: var(--muted);
+      max-width: 52ch;
+      font-size: 15px;
+    }
+    .topbar-note {
+      color: var(--muted);
+      font-size: 13px;
+      padding-top: 10px;
+      max-width: 24ch;
+      text-align: left;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .player-panel { padding: 20px; }
+    .eyebrow {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+    .episode-title {
+      margin: 0;
+      font-size: clamp(1.35rem, 2.5vw, 2rem);
+      line-height: 1.35;
+      letter-spacing: -0.01em;
+      font-weight: 700;
+      max-width: 28ch;
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      color: var(--muted);
+      font-size: 13px;
+      margin: 14px 0 18px;
+    }
+    .meta span { display: inline-flex; align-items: center; gap: 8px; }
+    .meta span:not(:last-child)::after {
+      content: "";
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: rgba(243,240,234,0.28);
+      margin-inline-start: 8px;
+    }
+    .video-shell {
+      background: #0b0c0e;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.06);
+      aspect-ratio: 16 / 9;
+    }
+    video {
+      width: 100%;
+      height: 100%;
+      background: #0b0c0e;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 14px;
+      font-family: inherit;
+      transition: background-color 180ms ease, border-color 180ms ease, transform 120ms ease;
+      min-height: 44px;
+    }
+    .btn:hover {
+      background: rgba(255,255,255,0.04);
+      border-color: rgba(243,240,234,0.2);
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn:focus-visible, .ep-link:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .btn-primary {
+      background: var(--accent-soft);
+      border-color: rgba(216, 155, 92, 0.35);
+      color: #f6e7d5;
+    }
+    .btn-primary:hover {
+      background: rgba(216, 155, 92, 0.2);
+      border-color: rgba(216, 155, 92, 0.5);
+    }
+    .btn svg {
+      width: 16px;
+      height: 16px;
+      flex: 0 0 auto;
+    }
+    .list-panel { padding: 18px; }
+    .list-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .list-head h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .list-count {
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .episodes {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 72vh;
+      overflow: auto;
+      padding-left: 4px;
+    }
+    .ep-link {
+      display: grid;
+      grid-template-columns: 52px minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      text-decoration: none;
+      background: transparent;
+      transition: background-color 180ms ease, border-color 180ms ease;
+    }
+    .ep-link:hover {
+      background: var(--surface-2);
+      border-color: var(--line);
+    }
+    .ep-link[aria-current="true"] {
+      background: rgba(216, 155, 92, 0.08);
+      border-color: rgba(216, 155, 92, 0.28);
+    }
+    .ep-num {
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+      padding-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .ep-title {
+      display: block;
+      font-size: 14px;
+      line-height: 1.7;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+    .ep-meta {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .state-box {
+      padding: 28px 20px;
+      border: 1px dashed rgba(243,240,234,0.16);
+      border-radius: 10px;
+      color: var(--muted);
+      font-size: 14px;
+      background: rgba(255,255,255,0.01);
+    }
+    .state-box strong { color: var(--text); font-weight: 600; }
+    .state-error { border-color: rgba(216, 120, 92, 0.3); }
+    .footer-note {
+      margin-top: 22px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+      .episodes { max-height: none; overflow: visible; padding-left: 0; }
+      .topbar-note { text-align: right; max-width: none; padding-top: 0; }
+    }
+    @media (max-width: 640px) {
+      .wrap { padding: 20px 14px 40px; }
+      .topbar { flex-direction: column; gap: 10px; margin-bottom: 22px; }
+      .player-panel, .list-panel { padding: 14px; }
+      .episode-title { max-width: none; }
+      .actions { flex-direction: column; }
+      .btn { width: 100%; justify-content: center; }
+      .ep-link { grid-template-columns: 42px minmax(0, 1fr); padding: 12px 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <header>
-      <h1>ارشاد و اکبر</h1>
-      <p class="sub">پخش آنلاین قسمت‌ها (منبع: آرشیو منتشرشده در GitHub Releases)</p>
+    <header class="topbar">
+      <div>
+        <div class="brand-kicker">پادکست</div>
+        <h1>عقاید دو دلقک</h1>
+        <p class="sub">آرشیو قسمت‌ها برای شنیدن و تماشا. هر قسمت از اینجا پخش می‌شود و فایل‌های آن قابل دانلود هستند.</p>
+      </div>
+      <p class="topbar-note">منبع ویدیو: GitHub Releases</p>
     </header>
 
-    <div id="player" class="player-card" style="display:none">
-      <h2 id="ep-title" class="title"></h2>
-      <div id="ep-meta" class="meta"></div>
-      <video id="video" controls playsinline preload="metadata"></video>
-      <div class="actions" id="actions"></div>
-    </div>
+    <main class="layout">
+      <section class="panel player-panel" aria-labelledby="player-heading">
+        <div class="eyebrow" id="player-heading">پخش‌کننده</div>
+        <h2 id="ep-title" class="episode-title">در حال بارگذاری...</h2>
+        <div id="ep-meta" class="meta" aria-live="polite"></div>
 
-    <section class="list">
-      <h2>قسمت‌ها</h2>
-      <div id="episodes"><div class="empty">در حال بارگذاری...</div></div>
-    </section>
+        <div class="video-shell">
+          <video id="video" controls playsinline preload="metadata" width="1280" height="720">
+            مرورگر شما از پخش ویدیو پشتیبانی نمی‌کند.
+          </video>
+        </div>
+
+        <div class="actions" id="actions">
+          <a class="btn btn-primary" id="download-video" href="#" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v10m0 0 4-4m-4 4-4-4M5 17h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>دانلود ویدیو</span>
+          </a>
+          <a class="btn" id="download-audio" href="#" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 7.5v7a2 2 0 1 1-1.5-1.94V8.5L17 6v7.2a2 2 0 1 1-1.5-1.94V7.5L9 8.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>دانلود صوت</span>
+          </a>
+          <a class="btn" id="youtube-link" href="#" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 5h5v5M19 5l-7 7M10 5H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>یوتیوب</span>
+          </a>
+        </div>
+      </section>
+
+      <aside class="panel list-panel" aria-labelledby="list-heading">
+        <div class="list-head">
+          <h2 id="list-heading">قسمت‌ها</h2>
+          <div class="list-count" id="list-count"></div>
+        </div>
+        <div id="episodes" class="episodes">
+          <div class="state-box">در حال بارگذاری فهرست قسمت‌ها...</div>
+        </div>
+      </aside>
+    </main>
+
+    <p class="footer-note">اگر ویدیو پخش نشد، از دکمه دانلود ویدیو استفاده کنید.</p>
   </div>
 
   <script>
     const params = new URLSearchParams(location.search);
     const wanted = params.get('v');
 
-    function esc(s) {
-      return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    function esc(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[char]));
     }
+
     function fmtDur(sec) {
-      sec = Number(sec || 0);
-      const h = Math.floor(sec/3600), m = Math.floor((sec%3600)/60), s = Math.floor(sec%60);
-      return h ? `${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}` : `${m}:${String(s).padStart(2,'0')}`;
+      const total = Number(sec || 0);
+      const h = Math.floor(total / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = Math.floor(total % 60);
+      return h ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function setAction(id, href) {
+      const el = document.getElementById(id);
+      if (href) {
+        el.href = href;
+        el.style.display = '';
+      } else {
+        el.href = '#';
+        el.style.display = 'none';
+      }
+    }
+
+    function renderEmpty(message, isError) {
+      const root = document.getElementById('episodes');
+      root.innerHTML = `<div class="state-box ${isError ? 'state-error' : ''}">${message}</div>`;
+      document.getElementById('list-count').textContent = '';
     }
 
     async function main() {
       const root = document.getElementById('episodes');
       let episodes = [];
+
       try {
-        const res = await fetch('./episodes.json', {cache: 'no-store'});
+        const res = await fetch('./episodes.json', { cache: 'no-store' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         episodes = await res.json();
-      } catch (e) {
-        root.innerHTML = '<div class="empty">هنوز لیست قسمت‌ها منتشر نشده. بعد از اولین اجرای موفق بات، این صفحه به‌روز می‌شود.</div>';
+      } catch (error) {
+        document.getElementById('ep-title').textContent = 'فهرست در دسترس نیست';
+        document.getElementById('ep-meta').textContent = 'مشکل در خواندن episodes.json';
+        renderEmpty('فعلا فهرست قسمت‌ها در دسترس نیست. بعد از انتشار اولین قسمت، این صفحه به‌روز می‌شود.', true);
+        setAction('download-video', '');
+        setAction('download-audio', '');
+        setAction('youtube-link', '');
         return;
       }
 
       if (!Array.isArray(episodes) || episodes.length === 0) {
-        root.innerHTML = '<div class="empty">هنوز قسمتی ثبت نشده.</div>';
+        document.getElementById('ep-title').textContent = 'هنوز قسمتی منتشر نشده';
+        document.getElementById('ep-meta').textContent = 'بعد از اولین اجرای موفق، لینک‌ها اینجا ظاهر می‌شوند.';
+        renderEmpty('<strong>هنوز قسمتی ثبت نشده.</strong> به محض انتشار اولین قسمت، این فهرست پر می‌شود.', false);
+        setAction('download-video', '');
+        setAction('download-audio', '');
+        setAction('youtube-link', '');
         return;
       }
 
-      const selected = episodes.find(e => e.id === wanted) || (wanted ? null : episodes[0]);
-      if (selected) {
-        document.getElementById('player').style.display = 'block';
-        document.getElementById('ep-title').textContent = selected.title || selected.id;
-        const meta = [selected.published, selected.duration ? fmtDur(selected.duration) : null, selected.size_mb ? selected.size_mb + ' MB' : null].filter(Boolean);
-        document.getElementById('ep-meta').textContent = meta.join(' • ');
-        const v = document.getElementById('video');
-        v.src = selected.video_url;
-        v.poster = selected.thumb_url || '';
-        document.title = (selected.title || 'قسمت') + ' — ارشاد و اکبر';
-        const actions = document.getElementById('actions');
-        const btn = (href, label, cls='') => href ? `<a class="btn ${cls}" href="${esc(href)}" target="_blank" rel="noopener">${label}</a>` : '';
-        actions.innerHTML = [
-          btn(selected.video_url, '⬇️ دانلود ویدیو (720p)', 'primary'),
-          btn(selected.audio_url, '⬇️ دانلود صوت (MP3)'),
-          btn(selected.youtube_url, '📺 یوتیوب')
-        ].join('');
-      } else if (wanted) {
-        document.getElementById('player').style.display = 'block';
-        document.getElementById('ep-title').textContent = 'قسمت پیدا نشد';
-        document.getElementById('ep-meta').innerHTML = 'شناسه: <code>' + esc(wanted) + '</code>';
+      const selected = episodes.find((episode) => episode.id === wanted) || (wanted ? null : episodes[0]);
+      const active = selected || episodes[0];
+
+      document.getElementById('ep-title').textContent = active.title || active.id;
+      document.title = (active.title || 'قسمت') + ' | عقاید دو دلقک';
+
+      const meta = [
+        active.published,
+        active.duration ? fmtDur(active.duration) : null,
+        active.size_mb ? active.size_mb + ' MB' : null
+      ].filter(Boolean);
+      document.getElementById('ep-meta').innerHTML = meta.map((item) => `<span>${esc(item)}</span>`).join('');
+
+      const video = document.getElementById('video');
+      video.src = active.video_url || '';
+      video.poster = active.thumb_url || '';
+
+      setAction('download-video', active.video_url);
+      setAction('download-audio', active.audio_url);
+      setAction('youtube-link', active.youtube_url);
+
+      if (wanted && !selected) {
+        document.getElementById('ep-meta').innerHTML = `<span>شناسه پیدا نشد: <code dir="ltr">${esc(wanted)}</code></span>`;
       }
 
-      root.innerHTML = episodes.map(e => {
-        const meta = [e.published, e.duration ? fmtDur(e.duration) : null].filter(Boolean).join(' • ');
-        const active = selected && e.id === selected.id;
-        return `<a class="ep" href="?v=${encodeURIComponent(e.id)}" style="${active ? 'border-color:#3a6ea0;' : ''}">
-          <span class="t">${esc(e.title || e.id)}</span>
-          <span class="m">${esc(meta)}</span>
-        </a>`;
+      document.getElementById('list-count').textContent = episodes.length + ' قسمت';
+      root.innerHTML = episodes.map((episode, index) => {
+        const itemMeta = [episode.published, episode.duration ? fmtDur(episode.duration) : null]
+          .filter(Boolean)
+          .join(' / ');
+        const isCurrent = episode.id === active.id;
+        const number = String(episodes.length - index).padStart(2, '0');
+        return `
+          <a class="ep-link" href="?v=${encodeURIComponent(episode.id)}" aria-current="${isCurrent ? 'true' : 'false'}">
+            <span class="ep-num">${esc(number)}</span>
+            <span>
+              <span class="ep-title">${esc(episode.title || episode.id)}</span>
+              <span class="ep-meta">${esc(itemMeta)}</span>
+            </span>
+          </a>
+        `;
       }).join('');
     }
+
     main();
   </script>
 </body>

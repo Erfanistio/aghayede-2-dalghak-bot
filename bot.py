@@ -573,7 +573,7 @@ class TelegramBotAPI:
             "parse_mode": "HTML",
             "duration": int(meta["duration"] or info.get("duration") or 0),
             "title": (info.get("title") or path.stem)[:120],
-            "performer": (info.get("uploader") or "ارشاد و اکبر")[:80],
+            "performer": (info.get("uploader") or "عقاید دو دلقک")[:80],
         }
         with path.open("rb") as audio_fh:
             files: dict = {"audio": (path.name, audio_fh, "audio/mpeg")}
@@ -733,7 +733,7 @@ async def process_episode(
                 state["posted"][video_id] = sorted(done)
                 save_state(state)
             if "audio" not in done:
-                cap = build_caption(info, "🎧 نسخه صوتی (کامل)", release_urls)
+                cap = build_caption(info, "🎧 نسخه صوتی (کامل)\nپخش آنلاین بدون وی‌پی‌ان", release_urls)
                 await mtproto.send_audio(mp3_path, info, cap, thumb)
                 done.add("audio")
                 state["posted"][video_id] = sorted(done)
@@ -743,7 +743,7 @@ async def process_episode(
         # 1. Full MP3 audio
         if "audio" not in done:
             log.info("Uploading MP3 audio (%.1f MB) to Telegram", mp3_path.stat().st_size / 1_000_000)
-            cap = build_caption(info, "🎧 نسخه صوتی (کامل)", release_urls)
+            cap = build_caption(info, "🎧 نسخه صوتی (کامل)\nپخش آنلاین بدون وی‌پی‌ان", release_urls)
             bot_api.send_audio(mp3_path, info, cap, thumb)
             done.add("audio")
             state["posted"][video_id] = sorted(done)
