@@ -741,17 +741,7 @@ async def process_episode(
                 save_state(state)
             return
 
-        # 1. Full MP3 audio
-        if "audio" not in done:
-            log.info("Uploading MP3 audio (%.1f MB) to Telegram", mp3_path.stat().st_size / 1_000_000)
-            cap = build_caption(info, "🎧 نسخه صوتی (کامل)\nپخش آنلاین بدون وی‌پی‌ان", release_urls)
-            bot_api.send_audio(mp3_path, info, cap, thumb)
-            done.add("audio")
-            state["posted"][video_id] = sorted(done)
-            save_state(state)
-            time.sleep(2)
-
-        # 2. Single full-episode compressed video (< 49 MB)
+        # 1. Single full-episode compressed video (< 49 MB)
         if TELEGRAM_VIDEO and "video_low" not in done:
             low_path = encode_compressed_video(video_path, workdir / f"{video_id}_compact.mp4", duration)
             log.info("Uploading single compressed video (%.1f MB) to Telegram", low_path.stat().st_size / 1_000_000)
@@ -759,6 +749,16 @@ async def process_episode(
             bot_api.send_video(low_path, cap, thumb)
             low_path.unlink(missing_ok=True)
             done.add("video_low")
+            state["posted"][video_id] = sorted(done)
+            save_state(state)
+            time.sleep(2)
+
+        # 2. Full MP3 audio
+        if "audio" not in done:
+            log.info("Uploading MP3 audio (%.1f MB) to Telegram", mp3_path.stat().st_size / 1_000_000)
+            cap = build_caption(info, "🎧 نسخه صوتی (کامل)\nپخش آنلاین بدون وی‌پی‌ان", release_urls)
+            bot_api.send_audio(mp3_path, info, cap, thumb)
+            done.add("audio")
             state["posted"][video_id] = sorted(done)
             save_state(state)
             time.sleep(2)
@@ -806,7 +806,7 @@ async def main() -> int:
 
     pending = [
         e
-        for e in reversed(entries)
+        for e in entries
         if not is_episode_complete(state["posted"].get(e["id"], []))
         and e.get("live_status") not in ("is_upcoming", "is_live")
     ][:MAX_PER_RUN]
