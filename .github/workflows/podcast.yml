@@ -39,6 +39,7 @@ jobs:
 
       - name: Check and repost
         env:
+          # Optional: set these only if you want MTProto mode (single <=2GB uploads).
           TG_API_ID: ${{ secrets.TG_API_ID }}
           TG_API_HASH: ${{ secrets.TG_API_HASH }}
           TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
@@ -46,14 +47,21 @@ jobs:
           YT_COOKIES: ${{ secrets.YT_COOKIES }}
           YT_CHANNEL: ${{ vars.YT_CHANNEL || 'https://www.youtube.com/playlist?list=PLloxaHk5Fltl8mNp0drcYwd3X9CBAdTlY' }}
           TITLE_FILTER: ${{ vars.TITLE_FILTER }}
+          UPLOAD_MODE: ${{ vars.UPLOAD_MODE || 'auto' }}
+          MAX_PER_RUN: ${{ vars.MAX_PER_RUN || '2' }}
+          BACKFILL: ${{ vars.BACKFILL || '1' }}
+          # Used for Plan A (GitHub Release upload) and the web player.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPO: ${{ github.repository }}
+          PAGES_BASE_URL: ${{ vars.PAGES_BASE_URL }}
         run: python bot.py
 
-      - name: Save posted-episodes list
+      - name: Save state and web player data
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add state/posted.json 2>/dev/null || exit 0
+          git add state/posted.json docs/episodes.json 2>/dev/null || true
           git diff --cached --quiet && exit 0
-          git commit -m "Update posted episodes"
+          git commit -m "Update posted episodes and web player"
           git push

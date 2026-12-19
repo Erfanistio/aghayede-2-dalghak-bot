@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ارشاد و اکبر — پخش آنلاین</title>
+  <style>
+    :root { --bg:#0f1115; --card:#181b22; --text:#eef1f5; --muted:#a7b0bf; --accent:#7cc4ff; --line:#2a2f3a; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: Tahoma, "Segoe UI", sans-serif; background:linear-gradient(180deg,#12151b,#0c0e13); color:var(--text); }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
+    header { margin-bottom: 20px; }
+    h1 { margin:0 0 6px; font-size: 28px; }
+    .sub { color:var(--muted); margin:0; }
+    .player-card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; margin: 18px 0 24px; }
+    .title { margin:0 0 10px; font-size: 20px; line-height:1.5; }
+    .meta { color:var(--muted); font-size: 13px; margin-bottom: 12px; }
+    video, audio { width:100%; border-radius: 12px; background:#000; }
+    video { max-height: 70vh; }
+    .actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+    .btn { display:inline-block; padding:10px 14px; border-radius:10px; background:#232833; color:var(--text); text-decoration:none; border:1px solid var(--line); font-size:14px; }
+    .btn:hover { border-color:#3a4352; }
+    .btn.primary { background:#17324a; border-color:#28557a; }
+    .list h2 { font-size:18px; margin:0 0 12px; }
+    .ep { display:block; padding:12px 14px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:inherit; text-decoration:none; margin-bottom:10px; }
+    .ep:hover { border-color:#3a4352; }
+    .ep .t { display:block; font-size:15px; margin-bottom:4px; }
+    .ep .m { color:var(--muted); font-size:12px; }
+    .empty { color:var(--muted); background:var(--card); border:1px dashed var(--line); padding:16px; border-radius:12px; }
+    code { direction:ltr; display:inline-block; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>ارشاد و اکبر</h1>
+      <p class="sub">پخش آنلاین قسمت‌ها (منبع: آرشیو منتشرشده در GitHub Releases)</p>
+    </header>
+
+    <div id="player" class="player-card" style="display:none">
+      <h2 id="ep-title" class="title"></h2>
+      <div id="ep-meta" class="meta"></div>
+      <video id="video" controls playsinline preload="metadata"></video>
+      <div class="actions" id="actions"></div>
+    </div>
+
+    <section class="list">
+      <h2>قسمت‌ها</h2>
+      <div id="episodes"><div class="empty">در حال بارگذاری...</div></div>
+    </section>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    const wanted = params.get('v');
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+    function fmtDur(sec) {
+      sec = Number(sec || 0);
+      const h = Math.floor(sec/3600), m = Math.floor((sec%3600)/60), s = Math.floor(sec%60);
+      return h ? `${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}` : `${m}:${String(s).padStart(2,'0')}`;
+    }
+
+    async function main() {
+      const root = document.getElementById('episodes');
+      let episodes = [];
+      try {
+        const res = await fetch('./episodes.json', {cache: 'no-store'});
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        episodes = await res.json();
+      } catch (e) {
+        root.innerHTML = '<div class="empty">هنوز لیست قسمت‌ها منتشر نشده. بعد از اولین اجرای موفق بات، این صفحه به‌روز می‌شود.</div>';
+        return;
+      }
+
+      if (!Array.isArray(episodes) || episodes.length === 0) {
+        root.innerHTML = '<div class="empty">هنوز قسمتی ثبت نشده.</div>';
+        return;
+      }
+
+      const selected = episodes.find(e => e.id === wanted) || (wanted ? null : episodes[0]);
+      if (selected) {
+        document.getElementById('player').style.display = 'block';
+        document.getElementById('ep-title').textContent = selected.title || selected.id;
+        const meta = [selected.published, selected.duration ? fmtDur(selected.duration) : null, selected.size_mb ? selected.size_mb + ' MB' : null].filter(Boolean);
+        document.getElementById('ep-meta').textContent = meta.join(' • ');
+        const v = document.getElementById('video');
+        v.src = selected.video_url;
+        v.poster = selected.thumb_url || '';
+        document.title = (selected.title || 'قسمت') + ' — ارشاد و اکبر';
+        const actions = document.getElementById('actions');
+        const btn = (href, label, cls='') => href ? `<a class="btn ${cls}" href="${esc(href)}" target="_blank" rel="noopener">${label}</a>` : '';
+        actions.innerHTML = [
+          btn(selected.video_url, '⬇️ دانلود ویدیو (720p)', 'primary'),
+          btn(selected.audio_url, '⬇️ دانلود صوت (MP3)'),
+          btn(selected.youtube_url, '📺 یوتیوب')
+        ].join('');
+      } else if (wanted) {
+        document.getElementById('player').style.display = 'block';
+        document.getElementById('ep-title').textContent = 'قسمت پیدا نشد';
+        document.getElementById('ep-meta').innerHTML = 'شناسه: <code>' + esc(wanted) + '</code>';
+      }
+
+      root.innerHTML = episodes.map(e => {
+        const meta = [e.published, e.duration ? fmtDur(e.duration) : null].filter(Boolean).join(' • ');
+        const active = selected && e.id === selected.id;
+        return `<a class="ep" href="?v=${encodeURIComponent(e.id)}" style="${active ? 'border-color:#3a6ea0;' : ''}">
+          <span class="t">${esc(e.title || e.id)}</span>
+          <span class="m">${esc(meta)}</span>
+        </a>`;
+      }).join('');
+    }
+    main();
+  </script>
+</body>
+</html>

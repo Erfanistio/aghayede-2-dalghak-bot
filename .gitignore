@@ -3,3 +3,6 @@ downloads/
 cookies.txt
 *.session
 __pycache__/
+
+# Wrangler local state
+worker/.wrangler/

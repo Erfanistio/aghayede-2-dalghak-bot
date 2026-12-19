@@ -23,13 +23,21 @@ export default {
   },
 };
 
+function isEpisodeComplete(parts) {
+  const s = new Set(parts || []);
+  if (s.has("audio") && s.has("video")) return true; // legacy
+  if (s.has("audio") && s.has("video_full")) return true; // mtproto mode
+  if (s.has("audio") && s.has("video_low") && s.has("video_parts")) return true; // bot-api mode
+  return false;
+}
+
 async function check(env) {
   const latest = await latestVideo(env.YT_SOURCE, env.TITLE_FILTER);
   if (!latest) return "Feed is empty";
 
   const posted = await postedEpisodes(env);
   const parts = posted?.[latest.id] ?? [];
-  if (posted && parts.includes("video") && parts.includes("audio")) {
+  if (posted && isEpisodeComplete(parts)) {
     return `Up to date (latest: ${latest.id} "${latest.title}")`;
   }
 

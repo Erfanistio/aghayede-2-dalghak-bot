@@ -1,4 +1,5 @@
 yt-dlp[default]
+requests>=2.31
+python-dotenv
 telethon>=1.36
 cryptg
-python-dotenv
