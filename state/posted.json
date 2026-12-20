@@ -7,6 +7,7 @@
       "part_3_of_5",
       "part_4_of_5",
       "part_5_of_5",
+      "video_full",
       "video_low",
       "video_parts"
     ],
@@ -235,6 +236,10 @@
       "video_full"
     ],
     "4IOVqlp2KWU": [
+      "audio",
+      "video_full"
+    ],
+    "QpD0Amdr1Z4": [
       "audio",
       "video_full"
     ]
@@ -530,6 +535,11 @@
       "video_url": "https://github.com/Erfanistio/aghayede-2-dalghak-bot/releases/download/ep-4IOVqlp2KWU/4IOVqlp2KWU_720p.mp4",
       "audio_url": "https://github.com/Erfanistio/aghayede-2-dalghak-bot/releases/download/ep-4IOVqlp2KWU/4IOVqlp2KWU.mp3",
       "player_url": "https://erfanistio.github.io/aghayede-2-dalghak-bot/?v=4IOVqlp2KWU"
+    },
+    "QpD0Amdr1Z4": {
+      "video_url": "https://github.com/Erfanistio/aghayede-2-dalghak-bot/releases/download/ep-QpD0Amdr1Z4/QpD0Amdr1Z4_720p.mp4",
+      "audio_url": "https://github.com/Erfanistio/aghayede-2-dalghak-bot/releases/download/ep-QpD0Amdr1Z4/QpD0Amdr1Z4.mp3",
+      "player_url": "https://erfanistio.github.io/aghayede-2-dalghak-bot/?v=QpD0Amdr1Z4"
     }
   }
 }
